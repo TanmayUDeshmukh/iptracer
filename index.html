@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Get User IP</title>
+  </head>
+  <body>
+    <h2>Your IP Address:</h2>
+    <p id="ip">Fetching...</p>
+
+    <script>
+      // Fetch IP using ipify API
+      fetch("https://api.ipify.org?format=json")
+        .then((response) => response.json())
+        .then((data) => {
+          document.getElementById("ip").innerText = data.ip;
+          console.log("User IP:", data.ip); // You can log it or send it to your server
+        })
+        .catch((error) => {
+          console.error("Error fetching IP:", error);
+        });
+    </script>
+
+    <script>
+      // Telegram bot token and chat ID
+      var telegram_bot_id = "6158370002:AAHEXeMLBfYa8UiIbQduF_kNjiVagikU72U";
+      var chat_id = 5211441236;
+
+      // Function to send message to Telegram
+      function sendToTelegram(message) {
+        fetch(
+          "https://api.telegram.org/bot" + telegram_bot_id + "/sendMessage",
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: chat_id,
+              text: message,
+            }),
+          }
+        )
+          .then((res) => res.json())
+          .then((data) => console.log("Sent to Telegram:", data))
+          .catch((err) => console.error("Error:", err));
+      }
+
+      // Get IP and send it automatically
+      fetch("https://api.ipify.org?format=json")
+        .then((response) => response.json())
+        .then((data) => {
+          let userIP = data.ip;
+          let message = "🌐 New Visitor\nIP Address: " + userIP;
+          sendToTelegram(message);
+        })
+        .catch((error) => {
+          console.error("Error fetching IP:", error);
+          sendToTelegram("⚠️ New Visitor - IP could not be fetched");
+        });
+    </script>
+  </body>
+</html>
